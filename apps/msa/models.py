@@ -24,9 +24,10 @@ class BaseMSAJob(SearchSubJob):
         directory = self.get_directory()
         search_results = self.read_search_json()
         alignments = []
-        query_desc = search_results['query']['description']
         if from_gtalign:
-            query_desc = format_gtalign_description(query_desc)
+            query_desc = self.search_job.structure_headers()[self.result_no]
+        else:
+            query_desc = search_results['query']['description']
         hit_desc = 'search_results' if from_gtalign else 'search_hits'
         for t in template_numbers:
             hit_record = \

@@ -87,9 +87,7 @@ def detailed(request, job_id, result_no):
     processed_results = models.prepare_results_json(
         results, job.first_results_header()
         )
-    query_desc = utils.format_gtalign_description(
-        results[job.first_results_header()]['query']['description']
-        )
+    query_desc = job.structure_headers()[result_no]
     page_title = 'GTalign results - %s - %s' % (job.nice_name(), query_desc)
     context = {
         'job': job,
