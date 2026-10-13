@@ -9,6 +9,7 @@
 <h1>GTalign web server</h1>
 <p>High-performance search and alignment for macromolecular (protein, RNA, DNA) structures and <a href="{% url 'gtcomplex_input' %}">complexes</a>.</p>
 <p>This server is free and open to all users and there is no login requirement.</p>
+<p>Query chains shorter than 20 or longer than 4000 residues or nucleotides will not be processed.</p>
 {% elif search_method == 'gtcomplex' %}
 <h1>GTcomplex</h1>
 <p>High-performance 3D search and alignment of macromolecular complexes containing proteins, RNAs and DNAs.</p>
