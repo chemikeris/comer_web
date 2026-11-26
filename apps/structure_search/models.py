@@ -383,3 +383,7 @@ def read_example_structure():
     with open(example_structure_file) as f:
         return f.read()
 
+
+def prepare_results_parts_descriptions(n_results):
+    n_parts = n_results // settings.GTALIGN_MAX_N_RESULTS_IN_PAGE + 1
+    return range(n_parts)

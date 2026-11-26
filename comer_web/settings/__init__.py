@@ -163,6 +163,13 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
 
+
 # COMER server settings
 
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 1010
+
+
+# GTalign-specific settings
+
+GTALIGN_MAX_N_RESULTS_IN_PAGE = 200
+

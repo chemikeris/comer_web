@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 {% load program_names %}
+{% load results_paging %}
 <div class="row">
 <div id="results_nav" class="col-auto col-12 col-xl-2 bg-light">
 <nav>
@@ -14,8 +15,17 @@
 		{% for s in sequences %}
 			{% if forloop.counter0 == sequence_no %}
 				<li class="nav-item"><a class="nav-link dropdown-toggle text-truncate" href="#">{{ s }}</a>
-					<ul class="nav nav-pills small" data-bs-parent="current_job_results_menu">
-                        <li class="nav-item dropdown-item"><a class="nav-link {% if active == 'detailed' %} active{% endif %}" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.counter0 %}">Results</a></li>
+					<ul class="nav nav-pills small" data-bs-parent="current_job_results_menu" id="current_sequence_links">
+                        {% if sequence_search %}<li class="nav-item dropdown-item"><a class="nav-link {% if active == 'detailed' %} active{% endif %}" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.counter0 %}">Results</a></li>{% endif %}
+                        {% if structure_search %}
+                        <li class="nav-item dropdown-item" data-bs-parent="current_sequence_links">Results
+                            <ul class="nav nav-pills small">
+                                {% for p in parts %}
+                                <li><a class="nav-link {% if active == 'detailed' and active_part == forloop.counter0 %} active{% endif %}" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.parentloop.counter0 part_no=forloop.counter0 %}">{{ p }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                        {% endif %}
                         {% if sequence_search %}<li class="nav-item dropdown-item"><a class="nav-link {% if active == 'query_summary' %} active{% endif %}" href="{% url 'detailed_summary' job_id=job.name sequence_no=forloop.counter0 %}">Summary</a></li>{% endif %}
                         {% if structure_search %}
                             <li class="nav-item dropdown-item"><a class="nav-link" href="{% url 'download_gtalign_results_json_for_query' job_id=job.name result_no=sequence_no %}" download>Download results JSON</a></li>
@@ -51,7 +61,7 @@
 					</ul>
 				</li>
 			{% else %}
-				<li class="nav-item"><a class="link-dark nav-link dropdown-toggle text-truncate" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.counter0 %}">{{ s }}</a></li>
+            {# <li class="nav-item"><a class="link-dark nav-link dropdown-toggle text-truncate" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.counter0 %}">{{ s }}</a></li> #}
 			{% endif %}
 		{% endfor %}
 	</ul>

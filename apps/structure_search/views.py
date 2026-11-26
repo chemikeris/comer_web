@@ -74,7 +74,7 @@ def results(request, job_id):
         return render(request, 'jobs/not_finished_or_removed.html', context)
 
 
-def detailed(request, job_id, result_no):
+def detailed(request, job_id, result_no, part_no):
     job = utils.get_object_or_404_for_removed_also(models.Job, name=job_id)
     print(job)
     results_file = job.results_file_path(
@@ -94,8 +94,12 @@ def detailed(request, job_id, result_no):
         'page_title': page_title,
         'results': processed_results,
         'sequences': job.structure_headers(),
+        'parts': models.prepare_results_parts_descriptions(
+            len(processed_results[job.first_results_header()]['search_results'])
+            ),
         'sequence_no': result_no,
         'active': 'detailed',
+        'active_part': part_no,
         'structure_models': None,
         'generated_msas': job.get_generated_msas().get(result_no, []),
         'aligned_structures_url_pattern': reverse(

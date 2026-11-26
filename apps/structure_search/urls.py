@@ -17,7 +17,7 @@ urlpatterns = [
         name='gtalign_results_summary'
         ),
     path(
-        'detailed/<slug:job_id>/<int:result_no>',
+        'detailed/<slug:job_id>/<int:result_no>/<int:part_no>',
         views.detailed,
         name='gtalign_detailed'
         ),

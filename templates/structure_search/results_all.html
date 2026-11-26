@@ -1,6 +1,7 @@
 {% extends 'base_results.html' %}
 {% block results %}
 {% include 'jobs/input_data_buttons.html' %}
+{% load results_paging %}
 <h1>{% if job.is_complex_job %}GTcomplex{% else %}GTalign{% endif %} results</h1>
 <table class='table table-striped'>
 	<thead>
@@ -20,7 +21,7 @@
 	<td>{{ r.model }}</td>
     {% if job.is_complex_job %}<td>{{ r.number_of_chains }}</td>{% endif %}
 	<td>{{ r.input_length }}</td>
-	<td><a href="{% url 'gtalign_detailed' job_id=job.name result_no=forloop.counter0 %}">{{ r.number_of_results }}</a></td>
+    <td>{% number_of_results_with_paging r.number_of_results job.name forloop.counter0 %}</td>
 </tr>
 {% endfor %}
 </table>
