@@ -348,14 +348,17 @@ def parse_gtalign_job_options(options_file_contents):
     return options
 
 
-def prepare_results_json(results_json, first_header):
+def prepare_results_json(results_json, first_header, part_no):
     "Remove unnecessary and add additional data from GTalign results JSON"
     res = results_json[first_header]
     if first_header.startswith('gtcomplex'):
         gtcomplex_results = True
     else:
         gtcomplex_results = False
-    for i, hit_record in enumerate(res['search_results']):
+    start, end = results_part_start_and_end(part_no)
+    new_summaries = []
+    new_res = []
+    for i, hit_record in enumerate(res['search_results'][start:end]):
         hr = hit_record['hit_record']
         description, annotation = format_gtalign_description(
             hr['reference_description'], get_annotation=True
@@ -363,6 +366,7 @@ def prepare_results_json(results_json, first_header):
         hr['reference_description'] = description
         hr['reference_annotation'] = annotation
         res['search_summary'][i]['summary_entry']['description'] = description
+        new_summaries.append(res['search_summary'][i])
         if gtcomplex_results:
             pdb_id = description.split('_')[0]
             for chain_alignment in hr['alignment_section']:
@@ -372,6 +376,9 @@ def prepare_results_json(results_json, first_header):
                     )
                 c_ali['reference_annotation'] = \
                     get_pdb_chain_annotation(pdb_id, c_ali['refrn_chain'])
+        new_res.append(hit_record)
+    res['search_summary'] = new_summaries
+    res['search_results'] = new_res
     return results_json
 
 
@@ -384,6 +391,14 @@ def read_example_structure():
         return f.read()
 
 
+def results_part_start_and_end(part_no):
+    start = part_no * settings.GTALIGN_MAX_N_RESULTS_IN_PAGE
+    end = (part_no + 1) * settings.GTALIGN_MAX_N_RESULTS_IN_PAGE
+    return start, end
+
+
 def prepare_results_parts_descriptions(n_results):
-    n_parts = n_results // settings.GTALIGN_MAX_N_RESULTS_IN_PAGE + 1
+    n_parts, remainder = divmod(n_results, settings.GTALIGN_MAX_N_RESULTS_IN_PAGE)
+    if remainder:
+        n_parts += 1
     return range(n_parts)

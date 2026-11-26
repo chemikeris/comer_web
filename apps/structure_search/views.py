@@ -84,18 +84,22 @@ def detailed(request, job_id, result_no, part_no):
     options_str = job.read_input_file('options')
     results[job.first_results_header()]['sort_order'] = \
         models.parse_gtalign_job_options(options_str)['--sort']
+    number_of_search_results = len(
+        results[job.first_results_header()]['search_results']
+        )
     processed_results = models.prepare_results_json(
-        results, job.first_results_header()
+        results, job.first_results_header(), part_no
         )
     query_desc = job.structure_headers()[result_no]
     page_title = 'GTalign results - %s - %s' % (job.nice_name(), query_desc)
+    start, end = models.results_part_start_and_end(part_no)
     context = {
         'job': job,
         'page_title': page_title,
         'results': processed_results,
         'sequences': job.structure_headers(),
         'parts': models.prepare_results_parts_descriptions(
-            len(processed_results[job.first_results_header()]['search_results'])
+            number_of_search_results
             ),
         'sequence_no': result_no,
         'active': 'detailed',
@@ -106,6 +110,8 @@ def detailed(request, job_id, result_no, part_no):
             'gtalign_aligned_structures_without_hit',
             kwargs={'structure_search_job_id': job.name, 'result_no': result_no,}
             ),
+        'start': start,
+        'end': end,
         }
     return render(request, 'structure_search/results.html', context)
 

@@ -18,11 +18,11 @@
 					<ul class="nav nav-pills small" data-bs-parent="current_job_results_menu" id="current_sequence_links">
                         {% if sequence_search %}<li class="nav-item dropdown-item"><a class="nav-link {% if active == 'detailed' %} active{% endif %}" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.counter0 %}">Results</a></li>{% endif %}
                         {% if structure_search %}
-                        <li class="nav-item dropdown-item" data-bs-parent="current_sequence_links">Results
-                            <ul class="nav nav-pills small">
-                                {% for p in parts %}
-                                <li><a class="nav-link {% if active == 'detailed' and active_part == forloop.counter0 %} active{% endif %}" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.parentloop.counter0 part_no=forloop.counter0 %}">{{ p }}</a></li>
-                                {% endfor %}
+                        <li class="nav-item dropdown-item" data-bs-parent="current_sequence_links"><a href="#" class="nav-link">Results</a>
+                            <ul class="nav-item small">
+                            {% for p in parts %}
+                                <li class="nav nav-item"><a class="nav-link {% if active == 'detailed' and active_part == forloop.counter0 %} active{% endif %}" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.parentloop.counter0 part_no=forloop.counter0 %}">{{ p }}</a></li>
+                            {% endfor %}
                             </ul>
                         </li>
                         {% endif %}
@@ -61,7 +61,8 @@
 					</ul>
 				</li>
 			{% else %}
-            {# <li class="nav-item"><a class="link-dark nav-link dropdown-toggle text-truncate" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.counter0 %}">{{ s }}</a></li> #}
+            {% if sequence_search %}<li class="nav-item"><a class="link-dark nav-link dropdown-toggle text-truncate" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.counter0 %}">{{ s }}</a></li>{% endif %}
+            {% if structure_search %}<li class="nav-item"><a class="link-dark nav-link dropdown-toggle text-truncate" href="{% url 'detailed'|add_program_if_necessary:program job_id=job.name result_no=forloop.counter0 part_no=0 %}">{{ s }}</a></li>{% endif %}
 			{% endif %}
 		{% endfor %}
 	</ul>
