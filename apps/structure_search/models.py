@@ -398,7 +398,18 @@ def results_part_start_and_end(part_no):
 
 
 def prepare_results_parts_descriptions(n_results):
-    n_parts, remainder = divmod(n_results, settings.GTALIGN_MAX_N_RESULTS_IN_PAGE)
+    res_in_page = settings.GTALIGN_MAX_N_RESULTS_IN_PAGE
+    number_of_parts, remainder = divmod(n_results, res_in_page)
     if remainder:
-        n_parts += 1
-    return range(n_parts)
+        number_of_parts += 1
+    parts = []
+    for part_no in range(0, number_of_parts):
+        start = part_no * res_in_page + 1
+        if start > n_results:
+            continue
+        end = start - 1 + res_in_page
+        if end > n_results:
+            end = n_results
+        parts.append(f'{start}-{end}')
+    return parts
+

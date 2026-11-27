@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="{% static 'css/site.css' %}">
 <h1>{% if job.is_complex_job %}GTcomplex{% else %}GTalign{% endif %} results</h1>
 {{ results|json_script:"raw_results" }}
-<script>const results = JSON.parse(document.getElementById('raw_results').textContent);</script>
+<script>const results = JSON.parse(document.getElementById('raw_results').textContent); const start={{ start }}; const end={{ end }}</script>
 <script>const aligned_structures_link_pattern = "{{ aligned_structures_url_pattern }}";</script>
 
 <form method="post">{% csrf_token %}

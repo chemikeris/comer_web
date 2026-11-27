@@ -187,7 +187,7 @@ function showResults(results) {
         // First column contains a link, thus it is different.
         // No.
         var number_column = createTableData('');
-        number_column.appendChild(createLinkToAlignment(i, i+1));
+        number_column.appendChild(createLinkToAlignment(i, i+1+start));
         row.appendChild(number_column);
         // Fill row with data.
         if (multimer_search) {
