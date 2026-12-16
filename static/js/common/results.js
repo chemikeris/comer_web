@@ -91,6 +91,7 @@ function showResults(results) {
         summary_div.appendChild(query_summary_element);
     }
     for (var i = 0; i < number_of_hits; i++) {
+        var result_no = i + start;
         var hit_record = search_hits[i].hit_record;
         // Parsing sequence summaries for summary display.
         if (multimer_search) {
@@ -101,13 +102,13 @@ function showResults(results) {
             // Creating header column.
             var result_summary_title = document.createElement('div');
             result_summary_title.classList.add('gtcomplex_summary_title');
-            result_summary_title.innerHTML = '<a>' + shortDescription(hit_record.reference_description) + '</a> <a href="#alignment_' + i + '"><img class="link_icon" src="' + base_url + '/static/img/icons/link-45deg.svg"></a>';
+            result_summary_title.innerHTML = '<a>' + shortDescription(hit_record.reference_description) + '</a> <a href="#alignment_' + result_no + '"><img class="link_icon" src="' + base_url + '/static/img/icons/link-45deg.svg"></a>';
             multiple_chains_summary_div.appendChild(result_summary_title);
             var result_summary_container = document.createElement('div');
             result_summary_container.classList.add('gtcomplex_summary_data');
             var alignments_order = new Map();
             for (const [chain, width] of chain_summary_widths) {
-                var chain_id_value = generateChainSummaryIDForMultimer(chain, i);
+                var chain_id_value = generateChainSummaryIDForMultimer(chain, result_no);
                 var chain_summary_div = createEmptyChainSummaryDivForMultimer(`${chain}`, `${width}%`, chain_id_value);
                 result_summary_container.appendChild(chain_summary_div);
             }
@@ -115,15 +116,15 @@ function showResults(results) {
             summary_div.appendChild(multiple_chains_summary_div);
             for (var j = 0; j < hit_record.assignment_table.length; j++) {
                 var chain_correspondence_info = hit_record.assignment_table[j].assignment_entry;
-                var result_chain_summary_div = document.getElementById(generateChainSummaryIDForMultimer(chain_correspondence_info.query_chain, i));
+                var result_chain_summary_div = document.getElementById(generateChainSummaryIDForMultimer(chain_correspondence_info.query_chain, result_no));
                 var current_chain_summary_div = document.createElement('div');
-                current_chain_summary_div.appendChild(createLinkToAlignment(`${i}_${chain_correspondence_info.refrn_chain}`, chain_correspondence_info.refrn_chain));
+                current_chain_summary_div.appendChild(createLinkToAlignment(`${result_no}_${chain_correspondence_info.refrn_chain}`, chain_correspondence_info.refrn_chain));
                 addStyleForSummary(current_chain_summary_div, chain_correspondence_info.query_chain_length, chain_correspondence_info.query_chain_from, chain_correspondence_info.query_chain_to, chain_correspondence_info.tmscore_query);
                 result_chain_summary_div.appendChild(current_chain_summary_div);
             }
         }
         else {
-            var sequence_summary = formatSummary(search_summary[i].summary_entry, i, structure_search);
+            var sequence_summary = formatSummary(search_summary[i].summary_entry, i, result_no, structure_search);
             if (structure_search)
             {
                 var sort_order = parseInt(results[results_header].sort_order);
@@ -183,18 +184,18 @@ function showResults(results) {
         row.classList.add('text-center');
 
         // 0th column is a checkbox
-        row.appendChild(createTableData('<input type="checkbox" id="table_row_checkbox' + i + '" value="' + i + '" name="process" class="table_checkbox form-check-input">'));
+        row.appendChild(createTableData('<input type="checkbox" id="table_row_checkbox' + result_no + '" value="' + result_no + '" name="process" class="table_checkbox form-check-input">'));
         // First column contains a link, thus it is different.
         // No.
         var number_column = createTableData('');
-        number_column.appendChild(createLinkToAlignment(i, i+1+start));
+        number_column.appendChild(createLinkToAlignment(result_no, result_no+1));
         row.appendChild(number_column);
         // Fill row with data.
         if (multimer_search) {
-            fillSummaryTableRowDataForMultimer(row, hit_record, i);
+            fillSummaryTableRowDataForMultimer(row, hit_record, result_no);
         }
         else {
-            fillSummaryTableRowData(row, hit_record, i);
+            fillSummaryTableRowData(row, hit_record, result_no);
         }
         // Finished table row.
         results_table_body.appendChild(row);
@@ -203,13 +204,13 @@ function showResults(results) {
         if (multimer_search) {
             var multimer_result_alignments_div = document.createElement('div');
             var header = document.createElement('h3');
-            header.innerHTML += (i+1).toString();
-            header.innerHTML = '<input type="checkbox" id="alignment_checkbox' + i + '" class="alignment_checkbox form-check-input h5"> ';
-            header.innerHTML += (i+1).toString();
+            header.innerHTML += (result_no+1).toString();
+            header.innerHTML = '<input type="checkbox" id="alignment_checkbox' + result_no + '" class="alignment_checkbox form-check-input h5"> ';
+            header.innerHTML += (result_no+1).toString();
             formatTargetDescription(header, hit_record);
             header.innerHTML += ' ';
-            header.innerHTML += generateLinkToStructureAlignment(i, true);
-            header.id = 'alignment_' + i;
+            header.innerHTML += generateLinkToStructureAlignment(result_no, true);
+            header.id = 'alignment_' + result_no;
             multimer_result_alignments_div.appendChild(header);
             formatAlignmentDescriptionMultimer(multimer_result_alignments_div, hit_record);
             for (var j = 0; j < hit_record.alignment_section.length; j++) {
@@ -228,7 +229,7 @@ function showResults(results) {
                 hr.alignment.tmscore_refn = hr.alignment.tmscore_refrn;
                 hr.alignment['2tmscore_refn'] = hr.alignment['2tmscore_refrn'];
                 hr.alignment.d0_refn = hr.alignment.d0_refrn;
-                var alignment_for_one_chain_div = formatAlignment(i, hr, structure_search, multimer_search);
+                var alignment_for_one_chain_div = formatAlignment(result_no, hr, structure_search, multimer_search);
                 alignment_for_one_chain_div.classList.add('gtcomplex_chain_alignment');
                 multimer_result_alignments_div.appendChild(alignment_for_one_chain_div);
             }
@@ -236,7 +237,7 @@ function showResults(results) {
             alignments_div.appendChild(multimer_result_alignments_div);
         }
         else {
-            alignments_div.appendChild(formatAlignment(i, hit_record, structure_search, multimer_search));
+            alignments_div.appendChild(formatAlignment(result_no, hit_record, structure_search, multimer_search));
         }
     }
     if (number_of_hits == 0) {
@@ -298,10 +299,10 @@ function shortDescription(description) {
         return description.split(' ')[0];
     }
 }
-function formatSummary(summary, result_no, structure_search) {
+function formatSummary(summary, i, result_no, structure_search) {
     var summary_element = document.createElement('div');
     summary_element.classList.add('summary');
-    summary_element.classList.add('summary_part_'+resultsPartNo(result_no));
+    summary_element.classList.add('summary_part_'+resultsPartNo(i));
     var short_description = shortDescription(summary.description);
     if (structure_search) {
         var long_description = 'TM-score(query)=' + summary.tmscore_query + ', TM-score(reference)=' + summary.tmscore_refn + ' ' + summary.description;
