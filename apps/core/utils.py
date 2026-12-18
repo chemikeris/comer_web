@@ -3,6 +3,7 @@ import json
 import logging
 import re
 import gzip
+import subprocess
 
 from django.shortcuts import get_object_or_404
 from django.http import Http404
@@ -226,6 +227,17 @@ def format_gtalign_description(description, get_annotation=False):
             return pdb_identifier_to_show
 
 
+def gtalign_result_file_extension(description):
+    fname = description.split()[0]
+    if fname.endswith('.gz'):
+        fname = fname.rstrip('.gz')
+    unused_fname, ext = os.path.splitext(fname)
+    ext = ext.lstrip('.')
+    if ext == 'ent':
+        ext = 'pdb'
+    return ext
+
+
 def get_pdb_chain_annotation(pdb_id, chain):
     "Get annotation of PDB chain"
     if '-' in chain:
@@ -301,4 +313,36 @@ def is_gzipped(path):
         return False
     with open(path, 'rb') as f:
         return f.read(2) == b'\x1f\x8b'
+
+
+def get_superposed_structure(
+        aligner, structure_file, result_path,
+        model=None, chain=None, matrix=None, vector=None):
+    if matrix is None:
+        matrix = ','.join(
+            map(
+                str,
+                [1, 0, 0,
+                 0, 1, 0,
+                 0, 0, 1]
+                )
+            )
+    if vector is None:
+        vector = ','.join(map(str, [0, 0, 0]))
+    alignment_command = [
+        aligner,
+        '-i', structure_file,
+        '-r', matrix,
+        '-t', vector,
+        '-o', result_path
+        ]
+    if chain is None:
+        pass
+    else:
+        alignment_command += ['-c', chain]
+    if model is None:
+        pass
+    else:
+        alignment_command += ['-m', str(model)]
+    subprocess.run(alignment_command)
 

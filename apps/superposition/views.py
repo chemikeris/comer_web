@@ -28,8 +28,8 @@ def aligned_structures(request, structure_search_job_id, result_no, hit_no):
         aligned_format = 'mmcif'
     else:
         program_name = 'GTalign'
-        input_format = 'pdb'
-        aligned_format = 'pdb'
+        input_format = job.input_structure_file_format(result_no)
+        aligned_format = job.result_structure_file_format(result_no, hit_no)
     page_title = '%s results - structure superposition' % program_name
     context = {
         'job': job,

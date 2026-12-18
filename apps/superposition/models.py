@@ -1,5 +1,4 @@
 import os
-import subprocess
 import json
 import errno
 import shutil
@@ -13,7 +12,7 @@ from comer_web import calculation_server
 from apps.core.models import ComerWebServerJob, Base3DJob, Databases, \
         generate_job_name
 from apps.core.utils import read_json_file, correct_structure_file_path, \
-        split_gtalign_description
+        split_gtalign_description, get_superposed_structure
 from apps.structure_search.models import Job as StructureSearchJob
 
 
@@ -80,29 +79,18 @@ class Superposition(models.Model):
             aligner = os.path.join(
                 gtalign_backend_directory, 'supcomplex1.pl'
                 )
-            alignment_command = [
-                aligner,
-                '-i', reference['file'],
-                '-r', matrix,
-                '-t', vector,
-                '-o', result_file_path
-                ]
+            model = None
+            chain = None
         else:
             aligner = os.path.join(
-                gtalign_backend_directory,  'superpose1.py'
+                gtalign_backend_directory,  'superpose1.pl'
                 )
-            alignment_command = [
-                os.path.join(settings.BASE_DIR, 'virtualenv', 'bin', 'python'),
-                aligner,
-                '--i2', reference['file'],
-                '--c2', reference['chain'],
-                '--m2', str(reference['model']),
-                '-r', matrix,
-                '-t', vector,
-                '-o', result_file_path,
-                '-2'
-                ]
-        subprocess.run(alignment_command)
+            chain = reference['chain']
+            model = reference['model']
+        get_superposed_structure(
+            aligner, reference['file'], result_file_path,
+            model, chain, matrix, vector
+            )
         return result_file_path
 
 
