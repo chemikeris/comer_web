@@ -273,9 +273,16 @@ def process_input_data(input_data, input_files, example=False, gtcomplex=False):
     for query_file in input_query_files:
         if tarfile.is_tarfile(query_file):
             tar = tarfile.open(fileobj=query_file)
-            tar.extractall(input_directory)
+            tar.extractall(input_directory, filter='data')
+            working_dir = os.getcwd()
+            os.chdir(input_directory)
+            for fname in os.listdir(input_directory):
+                shutil.move(fname, fname.replace(' ', '_'))
+            os.chdir(working_dir)
         else:
-            fname = os.path.join(input_directory, query_file.name)
+            fname = os.path.join(
+                input_directory, query_file.name.replace(' ', '_')
+                )
             with open(fname, 'wb') as f:
                 f.write(query_file.read())
     input_archive_file = os.path.join(new_job.get_directory(), job_name+'.tar')
