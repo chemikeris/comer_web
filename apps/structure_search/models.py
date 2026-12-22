@@ -354,7 +354,7 @@ def prepare_results_json(results_json, first_header, part_no):
         gtcomplex_results = True
     else:
         gtcomplex_results = False
-    start, end = results_part_start_and_end(part_no)
+    start, end = results_part_start_and_end(part_no, gtcomplex_results)
     new_summaries = []
     new_res = []
     for i, hit_record in enumerate(res['search_results'][start:end]):
@@ -390,14 +390,15 @@ def read_example_structure():
         return f.read()
 
 
-def results_part_start_and_end(part_no):
-    start = part_no * settings.GTALIGN_MAX_N_RESULTS_IN_PAGE
-    end = (part_no + 1) * settings.GTALIGN_MAX_N_RESULTS_IN_PAGE
+def results_part_start_and_end(part_no, complex_job):
+    n_results_in_page = number_of_results_in_page(complex_job)
+    start = part_no * n_results_in_page
+    end = (part_no + 1) * n_results_in_page
     return start, end
 
 
-def prepare_results_parts_descriptions(n_results):
-    res_in_page = settings.GTALIGN_MAX_N_RESULTS_IN_PAGE
+def prepare_results_parts_descriptions(n_results, complex_job):
+    res_in_page = number_of_results_in_page(complex_job)
     number_of_parts, remainder = divmod(n_results, res_in_page)
     if remainder:
         number_of_parts += 1
@@ -411,4 +412,11 @@ def prepare_results_parts_descriptions(n_results):
             end = n_results
         parts.append(f'{start}-{end}')
     return parts
+
+
+def number_of_results_in_page(complex_job):
+    if complex_job:
+        return settings.GTCOMPLEX_MAX_N_RESULTS_IN_PAGE
+    else:
+        return settings.GTALIGN_MAX_N_RESULTS_IN_PAGE
 

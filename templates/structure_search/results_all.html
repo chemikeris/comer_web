@@ -21,7 +21,7 @@
 	<td>{{ r.model }}</td>
     {% if job.is_complex_job %}<td>{{ r.number_of_chains }}</td>{% endif %}
 	<td>{{ r.input_length }}</td>
-    <td>{% number_of_results_with_paging r.number_of_results job.name forloop.counter0 %}</td>
+    <td>{% number_of_results_with_paging r.number_of_results job.name forloop.counter0 job.is_complex_job %}</td>
 </tr>
 {% endfor %}
 </table>

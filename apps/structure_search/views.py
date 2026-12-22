@@ -92,14 +92,14 @@ def detailed(request, job_id, result_no, part_no):
         )
     query_desc = job.structure_headers()[result_no]
     page_title = 'GTalign results - %s - %s' % (job.nice_name(), query_desc)
-    start, end = models.results_part_start_and_end(part_no)
+    start, end = models.results_part_start_and_end(part_no, job.is_complex_job)
     context = {
         'job': job,
         'page_title': page_title,
         'results': processed_results,
         'sequences': job.structure_headers(),
         'parts': models.prepare_results_parts_descriptions(
-            number_of_search_results
+            number_of_search_results, job.is_complex_job
             ),
         'sequence_no': result_no,
         'active': 'detailed',
