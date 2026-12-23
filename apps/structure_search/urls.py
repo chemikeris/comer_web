@@ -3,7 +3,6 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('', views.input, name='gtalign_index'),
     # GTalign URLs
     path('input/', views.input, name='gtalign_input'),
     path(

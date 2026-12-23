@@ -44,6 +44,9 @@ def about(request):
 
 
 # GTalign server functions
+def gtalign_index(request):
+    return render(request, 'structure_search/start.html')
+
 def gtalign_help(request):
     context = {}
     context['page_title'] = 'GTalign-web help'

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>GTalign-web</h1>
+<p>GTalign-web is a server for the high-performance search and alignment of macromolecular (protein, RNA, DNA) structures.</p>
+<p>This server is free and open to all users and there is no login requirement.</p>
+<p>To search for protein, DNA or RNA structures in the monomeric mode, use <a href="{% url 'gtalign_input' %}">GTalign</a>.</p>
+<p>To search for complexes, containing proteins, DNA and RNA, use <a href="{% url 'gtcomplex_input' %}">GTcomplex</a>.</p>
+<p>For more information, visit the <a href="{% url 'gtalign_help' %}">Help</a> and <a href="{% url 'gtalign_about' %}">About</a> pages, or analyze the <a href="{% url 'gtalign_results' 'gtalign_example' %}">example results</a>.</p>
+{% endblock %}
